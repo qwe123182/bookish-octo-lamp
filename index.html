@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>给阿琴公主的检讨书 📜</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            overflow: hidden;
+        }
+        /* 搞怪背景特效：飘落的黄化笑脸和感叹号 */
+        .bg-items {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none;
+        }
+        .item {
+            position: absolute;
+            bottom: -20px;
+            font-size: 24px;
+            opacity: 0.3;
+            animation: rise 8s infinite linear;
+        }
+        @keyframes rise {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.5; }
+            100% { transform: translateY(-100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            width: 88%;
+            max-width: 360px;
+            position: relative;
+            z-index: 10;
+            transition: all 0.5s ease;
+        }
+        
+        .emoji-face {
+            font-size: 65px;
+            margin-top: -65px;
+            margin-bottom: 15px;
+            background: white;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            animation: shake 1.5s infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+
+        h1 {
+            color: #6c5ce7;
+            font-size: 22px;
+            margin-bottom: 15px;
+            margin-top: 0;
+            font-weight: 800;
+        }
+        
+        /* 检讨书打字机区域 */
+        .typing-container {
+            min-height: 180px;
+            text-align: left;
+            background: #f8f9fa;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            color: #2d3436;
+            font-size: 15px;
+            line-height: 1.7;
+            border-left: 5px solid #a29bfe;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .btn-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            min-height: 130px;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+        
+        .btn {
+            border: none; border-radius: 50px; font-weight: bold;
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            outline: none; display: flex; justify-content: center; align-items: center;
+            white-space: nowrap;
+        }
+        .btn-forgive {
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            color: #fff; padding: 15px 35px; font-size: 18px;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4); z-index: 2;
+        }
+        .btn-refuse {
+            background: #dfe6e9; color: #636e72; padding: 10px 25px;
+            font-size: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        /* 原谅后的特权卡样式 */
+        .ticket {
+            background: #ffeaa7;
+            border: 2px dashed #fdcb6e;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            color: #d35400;
+            font-weight: bold;
+            text-align: left;
+            transform: scale(0);
+            animation: popTicket 0.6s 0.2s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .ticket li { margin-bottom: 8px; font-size: 14px; }
+        @keyframes popTicket {
+            to { transform: scale(1); }
+        }
+
+        /* 碎纸屑特效 */
+        .confetti {
+            position: absolute;
+            width: 10px; height: 10px;
+            animation: fall linear forwards;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 搞怪背景 -->
+    <div class="bg-items" id="bg-items"></div>
+
+    <div class="card" id="card">
+        <div class="emoji-face" id="emoji">🙇‍♂️</div>
+        <h1 id="title">致宇宙最可爱的阿琴公主：</h1>
+        
+        <div class="typing-container">
+            <span id="text-content"></span><span id="cursor">|</span>
+        </div>
+        
+        <div class="btn-container" id="btn-container">
+            <button class="btn btn-forgive" id="btn-forgive" onclick="forgive()">本公主原谅你了 👑</button>
+            <button class="btn btn-refuse" id="btn-refuse" onclick="refuse()">拖出去斩了 🔪</button>
+        </div>
+    </div>
+
+    <script>
+        // 1. 生成搞怪背景
+        function createBgItems() {
+            const container = document.getElementById('bg-items');
+            const items = ['💦', '💭', '😅', '🙏', '🍂'];
+            for(let i=0; i<15; i++) {
+                let el = document.createElement('div');
+                el.classList.add('item');
+                el.innerText = items[Math.floor(Math.random() * items.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = Math.random() * 4 + 4 + 's';
+                el.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(el);
+            }
+        }
+        createBgItems();
+
+        // 2. 打字机特效（重新定制的搞怪文案）
+        const apologyText = "下午真的是我嘴欠，大脑突然短路，说了一些惹你不开心的话。我现在恨不得穿越回去，把那个胡言乱语的自己暴揍一顿！🤛\n\n我知道咱们阿琴大人有大量，仙女的肚子里能撑船，能不能高抬贵手，给这个坏蛋小杰宝一个改过自新的机会？\n\n我已准备跪好榴莲，随时听候公主发落！";
+        let charIndex = 0;
+        const textElement = document.getElementById('text-content');
+        const cursorElement = document.getElementById('cursor');
+        const btnContainer = document.getElementById('btn-container');
+
+        function typeWriter() {
+            if (charIndex < apologyText.length) {
+                if(apologyText.charAt(charIndex) === '\n') {
+                    textElement.innerHTML += '<br>';
+                } else {
+                    textElement.innerHTML += apologyText.charAt(charIndex);
+                }
+                charIndex++;
+                setTimeout(typeWriter, 80); // 打字速度稍微调快了一点
+            } else {
+                cursorElement.style.display = 'none';
+                btnContainer.style.opacity = '1';
+            }
+        }
+        setTimeout(typeWriter, 500);
+
+        setInterval(() => {
+            cursorElement.style.opacity = cursorElement.style.opacity === '0' ? '1' : '0';
+        }, 500);
+
+        // 3. 拒绝按钮拉扯逻辑（改成了傲娇的台词）
+        const refuseTexts = ["绝不原谅！", "直接拉黑！", "越想越气！", "勉强听听...", "给你个台阶下吧"];
+        let refuseCount = 0;
+
+        function refuse() {
+            const btnRefuse = document.getElementById('btn-refuse');
+            const btnForgive = document.getElementById('btn-forgive');
+            const emoji = document.getElementById('emoji');
+
+            emoji.innerText = "😭"; // 点击拒绝后变成大哭
+
+            if (refuseCount < refuseTexts.length) {
+                btnRefuse.innerText = refuseTexts[refuseCount];
+                
+                let newRefuseSize = 15 - (refuseCount * 1.5);
+                btnRefuse.style.fontSize = newRefuseSize + 'px';
+                btnRefuse.style.padding = (10 - refuseCount) + 'px ' + (25 - refuseCount * 2) + 'px';
+
+                let newForgiveSize = 18 + (refuseCount * 3);
+                btnForgive.style.fontSize = newForgiveSize + 'px';
+                btnForgive.style.padding = (15 + refuseCount * 2) + 'px ' + (35 + refuseCount * 4) + 'px';
+                
+                refuseCount++;
+            } else {
+                btnRefuse.style.display = 'none';
+                btnForgive.style.fontSize = '22px';
+                btnForgive.style.width = '100%';
+                btnForgive.innerText = "快点原谅我吧公主大人！🙏";
+            }
+        }
+
+        // 4. 原谅后的成功页面与撒花特效
+        function forgive() {
+            const card = document.getElementById('card');
+            card.innerHTML = `
+                <div class="emoji-face" style="animation: none; transform: scale(1.2);">🎉</div>
+                <h1 style="color: #6c5ce7; font-size: 24px;">谢主隆恩！</h1>
+                <p style="font-size: 15px; color: #2d3436; margin-top: 10px;">小的这就退下，为您奉上赔罪大礼包！</p>
+                <div class="ticket">
+                    <div style="text-align:center; font-size:16px; margin-bottom:10px;">🎫 <b>阿琴公主专属赔罪券</b></div>
+                    <ul style="padding-left: 20px; margin: 0;">
+                        <li><b>奶茶/甜品</b> 随时点单，我买单！</li>
+                        <li>获得 <b>“做公主的牛马”</b> 永久权利！</li>
+                        <li>阿琴公主让我往东我就绝不往西</li>
+                    </ul>
+                    <span style="font-size: 11px; color: #b2bec3; margin-top: 15px; display: block; text-align:center;">*最终解释权归尊贵的阿琴公主所有</span>
+                </div>
+            `;
+            
+            fireConfetti();
+        }
+
+        function fireConfetti() {
+            const colors = ['#a29bfe', '#6c5ce7', '#74b9ff', '#81ecec', '#ffeaa7'];
+            for (let i = 0; i < 100; i++) {
+                let confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = -10 + 'px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                
+                if(Math.random() > 0.5) confetti.style.borderRadius = '50%';
+                
+                confetti.style.animationDuration = Math.random() * 2 + 2 + 's';
+                confetti.style.animationDelay = Math.random() * 1 + 's';
+                document.body.appendChild(confetti);
+            }
+        }
+    </script>
+</body>
+</html>
